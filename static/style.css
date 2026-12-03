@@ -1,0 +1,258 @@
+:root {
+    color-scheme: light;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #1b2b42;
+    background: #f3f6fa;
+    font-synthesis: none;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+.site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px max(24px, calc((100% - 900px) / 2));
+    background: #fff;
+    border-bottom: 1px solid #e3e9f0;
+    color: #63748a;
+    font-size: 14px;
+}
+
+.brand {
+    color: #164b87;
+    font-size: 17px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.page {
+    width: min(100% - 32px, 680px);
+    margin: 56px auto;
+}
+
+.page.narrow {
+    max-width: 560px;
+}
+
+.intro {
+    margin-bottom: 28px;
+}
+
+.eyebrow {
+    margin: 0 0 8px;
+    color: #3172b8;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+}
+
+h1 {
+    margin: 0 0 10px;
+    font-size: clamp(28px, 5vw, 36px);
+}
+
+h2 {
+    margin: 0 0 18px;
+    font-size: 20px;
+}
+
+p {
+    line-height: 1.6;
+}
+
+.intro > p:last-child,
+.card > p {
+    color: #63748a;
+}
+
+.card {
+    margin: 18px 0;
+    padding: 28px;
+    border: 1px solid #e3e9f0;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgb(27 43 66 / 5%);
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+textarea,
+input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd6e2;
+    border-radius: 7px;
+    color: #1b2b42;
+    font: inherit;
+}
+
+textarea {
+    resize: vertical;
+}
+
+textarea:focus,
+input:focus {
+    outline: 3px solid rgb(49 114 184 / 18%);
+    border-color: #3172b8;
+}
+
+.form-footer,
+.tracking-form,
+.ticket-topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.form-footer {
+    margin-top: 16px;
+    color: #718198;
+    font-size: 13px;
+}
+
+button {
+    padding: 11px 17px;
+    border: 0;
+    border-radius: 7px;
+    background: #185c9e;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+}
+
+button:hover {
+    background: #124a80;
+}
+
+.button-secondary {
+    flex-shrink: 0;
+    background: #eaf2fa;
+    color: #164b87;
+}
+
+.button-secondary:hover {
+    background: #dceafa;
+}
+
+.tracking-form input {
+    min-width: 0;
+}
+
+.message {
+    padding: 11px 13px;
+    border-radius: 7px;
+}
+
+.error {
+    background: #fff0ef;
+    color: #9c2921;
+}
+
+.ticket-summary {
+    margin-top: 20px;
+    padding: 17px;
+    border: 1px solid #e3e9f0;
+    border-radius: 8px;
+    background: #f9fbfd;
+    overflow-wrap: anywhere;
+}
+
+.ticket-summary p {
+    margin: 12px 0 0;
+}
+
+.ticket-topline {
+    justify-content: flex-start;
+}
+
+.status {
+    padding: 4px 9px;
+    border-radius: 20px;
+    background: #eaf2fa;
+    color: #164b87;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.muted {
+    color: #718198;
+    font-size: 13px;
+}
+
+.confirmation {
+    text-align: center;
+}
+
+.confirmation .ticket-summary {
+    text-align: left;
+}
+
+.success-mark {
+    display: inline-grid;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 18px;
+    place-items: center;
+    border-radius: 50%;
+    background: #e6f5eb;
+    color: #24723d;
+    font-size: 24px;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 22px;
+    color: #185c9e;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (max-width: 520px) {
+    .site-header {
+        padding: 16px;
+    }
+
+    .page {
+        margin: 32px auto;
+    }
+
+    .card {
+        padding: 21px;
+    }
+
+    .tracking-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .form-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+env/
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite*
+secrets/
+*.key
+*.pem
+.ipynb_checkpoints/

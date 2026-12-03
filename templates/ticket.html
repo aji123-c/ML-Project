@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Request submitted - Campus Help Desk</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{{ url_for('index') }}">Campus Help Desk</a>
+        <span>We're here to help</span>
+    </header>
+    <main class="page narrow">
+        <section class="card confirmation">
+            <div class="success-mark" aria-hidden="true">&#10003;</div>
+            <p class="eyebrow">REQUEST RECEIVED</p>
+            <h1>Thank you for letting us know.</h1>
+            <p>Your request is in our system. Keep your ticket ID to check its status later.</p>
+            <div class="ticket-summary">
+                <div class="ticket-topline">
+                    <strong>Ticket TKT{{ "%03d"|format(ticket[0]) }}</strong>
+                    <span class="status">{{ ticket[3] }}</span>
+                </div>
+                <p><strong>Category:</strong> {{ ticket[2] }}</p>
+                <p>{{ ticket[1] }}</p>
+                <p class="muted">Submitted {{ ticket[4] }}</p>
+            </div>
+            <a class="back-link" href="{{ url_for('index', ticket_id='TKT%03d'|format(ticket[0])) }}">Track this request</a>
+        </section>
+    </main>
+</body>
+</html>

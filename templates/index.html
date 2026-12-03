@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Campus Help Desk</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{{ url_for('index') }}">Campus Help Desk</a>
+        <span>We're here to help</span>
+    </header>
+    <main class="page">
+        <section class="intro">
+            <p class="eyebrow">CAMPUS SUPPORT</p>
+            <h1>How can we help?</h1>
+            <p>Tell us what is going on. Your request will be sorted to the right team.</p>
+        </section>
+
+        <section class="card" aria-labelledby="submit-heading">
+            <h2 id="submit-heading">Submit a request</h2>
+            {% if error %}
+                <p class="message error" role="alert">{{ error }}</p>
+            {% endif %}
+            <form action="{{ url_for('submit_complaint') }}" method="post">
+                <label for="complaint">Describe your issue</label>
+                <textarea id="complaint" name="complaint" rows="5"
+                          maxlength="{{ max_complaint_length }}" required
+                          placeholder="Include details that will help us resolve it."></textarea>
+                <div class="form-footer">
+                    <span>Up to {{ max_complaint_length }} characters</span>
+                    <button type="submit">Submit request</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="card" aria-labelledby="track-heading">
+            <h2 id="track-heading">Track a request</h2>
+            <p>Enter the ticket ID you received after submitting your request.</p>
+            <form class="tracking-form" action="{{ url_for('index') }}" method="get">
+                <label class="visually-hidden" for="ticket-id">Ticket ID</label>
+                <input id="ticket-id" name="ticket_id" value="{{ ticket_id }}"
+                       placeholder="For example, TKT001" required>
+                <button type="submit" class="button-secondary">Find ticket</button>
+            </form>
+            {% if lookup_error %}
+                <p class="message error" role="alert">{{ lookup_error }}</p>
+            {% elif ticket %}
+                <div class="ticket-summary">
+                    <div class="ticket-topline">
+                        <strong>Ticket TKT{{ "%03d"|format(ticket[0]) }}</strong>
+                        <span class="status">{{ ticket[3] }}</span>
+                    </div>
+                    <p><strong>Category:</strong> {{ ticket[2] }}</p>
+                    <p>{{ ticket[1] }}</p>
+                    <p class="muted">Submitted {{ ticket[4] }}</p>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
