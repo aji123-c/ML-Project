@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin dashboard - Campus Help Desk</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{{ url_for('index') }}">Campus Help Desk</a>
+        <form action="{{ url_for('admin_logout') }}" method="post">
+            <button class="button-secondary" type="submit">Sign out</button>
+        </form>
+    </header>
+    <main class="page admin-page">
+        <section class="intro">
+            <p class="eyebrow">ADMIN</p>
+            <h1>Model dashboard</h1>
+            <p>Model evaluation and aggregate ticket activity.</p>
+        </section>
+
+        <section class="card">
+            <h2>Training data</h2>
+            <p><strong>{{ report.dataset_size }}</strong> labeled examples</p>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Category</th><th>Examples</th></tr></thead>
+                    <tbody>
+                    {% for category, count in report.class_counts.items() %}
+                        <tr><td>{{ category }}</td><td>{{ count }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Model comparison</h2>
+            {% if report.evaluation_available %}
+                <p>Stratified {{ report.folds }}-fold cross-validation. The same folds select the winner, so these are development estimates, not an unbiased benchmark or a guarantee of live accuracy.</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Model</th><th>Accuracy</th><th>Macro F1</th><th>Selected</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>TF-IDF + Naive Bayes</td>
+                                <td>{{ "%.3f"|format(report.baseline_metrics.accuracy) }}</td>
+                                <td>{{ "%.3f"|format(report.baseline_metrics.macro_f1) }}</td>
+                                <td>{{ "Yes" if report.selected_model == "TF-IDF + Naive Bayes" else "" }}</td>
+                            </tr>
+                            <tr>
+                                <td>TF-IDF word n-grams + Logistic Regression</td>
+                                <td>{{ "%.3f"|format(report.candidate_metrics.accuracy) }}</td>
+                                <td>{{ "%.3f"|format(report.candidate_metrics.macro_f1) }}</td>
+                                <td>{{ "Yes" if report.selected_model != "TF-IDF + Naive Bayes" else "" }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p><strong>Live model:</strong> {{ report.selected_model }}</p>
+                <h3>Per-category scores for the selected model</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Category</th><th>Precision</th><th>Recall</th><th>F1</th><th>Examples</th></tr>
+                        </thead>
+                        <tbody>
+                        {% for score in report.selected_metrics.per_class %}
+                            <tr>
+                                <td>{{ score.category }}</td>
+                                <td>{{ "%.3f"|format(score.precision) }}</td>
+                                <td>{{ "%.3f"|format(score.recall) }}</td>
+                                <td>{{ "%.3f"|format(score.f1) }}</td>
+                                <td>{{ score.support }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <h3>Confusion matrix</h3>
+                <p>Rows are actual categories; columns are predicted categories.</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Actual / predicted</th>
+                            {% for category in report.classes %}
+                                <th>{{ category }}</th>
+                            {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for row in report.selected_metrics.confusion_matrix %}
+                            <tr>
+                                <th>{{ report.classes[loop.index0] }}</th>
+                                {% for value in row %}<td>{{ value }}</td>{% endfor %}
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>There are too few examples in at least one category for stratified evaluation. The baseline model is used; add labeled examples to enable comparison.</p>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h2>Ticket totals</h2>
+            {% if ticket_counts %}
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Category</th><th>Status</th><th>Tickets</th></tr></thead>
+                        <tbody>
+                        {% for category, status, count in ticket_counts %}
+                            <tr><td>{{ category }}</td><td>{{ status }}</td><td>{{ count }}</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No tickets have been submitted yet.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

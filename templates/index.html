@@ -9,7 +9,10 @@
 <body>
     <header class="site-header">
         <a class="brand" href="{{ url_for('index') }}">Campus Help Desk</a>
-        <span>We're here to help</span>
+        <nav class="site-nav" aria-label="Main navigation">
+            <span>We're here to help</span>
+            <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+        </nav>
     </header>
     <main class="page">
         <section class="intro">

@@ -67,3 +67,13 @@ def update_ticket(ticket_id, new_status):
         """, (new_status, number))
         return cursor.rowcount > 0
 
+
+def get_ticket_counts():
+    with closing(sqlite3.connect(DB_PATH)) as connection:
+        return connection.execute("""
+            SELECT category, status, COUNT(*)
+            FROM tickets
+            GROUP BY category, status
+            ORDER BY category, status
+        """).fetchall()
+

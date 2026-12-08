@@ -1,10 +1,12 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import app as helpdesk_app
 import database
-from ml_model import predict_category
+from ml_model import get_model_report, predict_category
 
 
 class CampusHelpDeskTests(unittest.TestCase):
@@ -48,11 +50,76 @@ class CampusHelpDeskTests(unittest.TestCase):
         self.assertIn(ticket_id.encode(), response.data)
         self.assertIn(b"Infrastructure", response.data)
 
+    def test_home_page_links_to_admin(self):
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'href="/admin"', response.data)
+
     def test_model_predicts_from_project_dataset(self):
         self.assertEqual(
             predict_category("The campus WiFi connection is not working."),
             "Technical",
         )
+
+    def test_model_report_compares_models_and_includes_category_scores(self):
+        report = get_model_report()
+
+        self.assertTrue(report["evaluation_available"])
+        self.assertGreater(report["dataset_size"], 0)
+        self.assertIn(report["selected_model"], {
+            "TF-IDF + Naive Bayes",
+            "TF-IDF word n-grams + Logistic Regression",
+        })
+        self.assertEqual(
+            set(report["class_counts"]),
+            {score["category"] for score in report["selected_metrics"]["per_class"]},
+        )
+
+    def test_admin_requires_login_and_shows_aggregate_dashboard(self):
+        previous_secret = helpdesk_app.app.secret_key
+        complaint = "Private complaint text should not appear in the dashboard."
+        with patch.dict(os.environ, {
+            "CAMPUS_HELPDESK_ADMIN_PASSWORD": "test-password",
+            "CAMPUS_HELPDESK_SECRET_KEY": "test-secret",
+        }):
+            helpdesk_app.app.secret_key = "test-secret"
+            try:
+                database.save_complaint(complaint, "Technical")
+                response = self.client.get("/admin")
+                self.assertEqual(response.status_code, 302)
+                self.assertIn("/admin/login", response.headers["Location"])
+                rejected = self.client.post(
+                    "/admin/login",
+                    data={"password": "wrong-password"},
+                )
+                self.assertEqual(rejected.status_code, 401)
+
+                login = self.client.post(
+                    "/admin/login",
+                    data={"password": "test-password"},
+                )
+                self.assertEqual(login.status_code, 302)
+                dashboard = self.client.get("/admin")
+                self.assertEqual(dashboard.status_code, 200)
+                self.assertIn(b"Confusion matrix", dashboard.data)
+                self.assertIn(b"Technical", dashboard.data)
+                self.assertNotIn(complaint.encode(), dashboard.data)
+            finally:
+                helpdesk_app.app.secret_key = previous_secret
+
+    def test_admin_is_unavailable_without_password_configuration(self):
+        previous_secret = helpdesk_app.app.secret_key
+        with patch.dict(os.environ, {
+            "CAMPUS_HELPDESK_ADMIN_PASSWORD": "",
+            "CAMPUS_HELPDESK_SECRET_KEY": "",
+        }):
+            helpdesk_app.app.secret_key = None
+            try:
+                self.assertEqual(self.client.get("/admin").status_code, 404)
+                self.assertEqual(self.client.get("/admin/login").status_code, 404)
+            finally:
+                helpdesk_app.app.secret_key = previous_secret
 
 
 if __name__ == "__main__":
